@@ -1,6 +1,8 @@
+import { useState, FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Star, Quote } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { products } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -23,8 +25,20 @@ const testimonials = [
 ];
 
 const Index = () => {
+  const [email, setEmail] = useState("");
   const trending = products.filter((p) => p.trending).slice(0, 4);
   const newArrivals = products.filter((p) => p.newArrival).slice(0, 4);
+
+  const handleSubscribe = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+    toast.success("Subscribed! Thanks for joining Maison Noir (demo).");
+    setEmail("");
+  };
 
   return (
     <div>
@@ -38,7 +52,7 @@ const Index = () => {
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.6 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="max-w-lg"
           >
             <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-4">College Collection 2026</p>
@@ -56,7 +70,7 @@ const Index = () => {
                 Shop Now <ArrowRight size={16} />
               </Link>
               <Link
-                to="/shop"
+                to="/shop#ai-stylist"
                 className="border border-gold text-foreground px-8 py-4 rounded text-sm font-bold uppercase tracking-widest hover:bg-primary/10 transition-colors"
               >
                 Try AI Stylist
@@ -128,7 +142,7 @@ const Index = () => {
             <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-4">Up to 40% Off</h2>
             <p className="text-muted-foreground text-lg mb-8">Flat discounts on selected products</p>
             <Link
-              to="/shop"
+              to="/shop?category=sale"
               className="bg-gradient-gold text-primary-foreground px-8 py-4 rounded text-sm font-bold uppercase tracking-widest hover:opacity-90 transition-opacity inline-flex items-center gap-2"
             >
               Shop Sale <ArrowRight size={16} />
@@ -188,16 +202,22 @@ const Index = () => {
           <p className="text-muted-foreground mb-8">
             Enter your email to receive updates about new arrivals and offers.
           </p>
-          <div className="flex max-w-md mx-auto">
+          <form onSubmit={handleSubscribe} className="flex max-w-md mx-auto">
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
+              aria-label="Email address for newsletter"
               className="flex-1 bg-secondary text-foreground px-5 py-3.5 rounded-l text-sm focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground"
             />
-            <button className="bg-gradient-gold text-primary-foreground px-6 py-3.5 rounded-r text-sm font-bold uppercase tracking-wider hover:opacity-90 transition-opacity">
+            <button
+              type="submit"
+              className="bg-gradient-gold text-primary-foreground px-6 py-3.5 rounded-r text-sm font-bold uppercase tracking-wider hover:opacity-90 transition-opacity"
+            >
               Subscribe
             </button>
-          </div>
+          </form>
         </ScrollReveal>
       </section>
     </div>

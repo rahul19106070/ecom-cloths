@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SlidersHorizontal, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, ChevronDown, X } from "lucide-react";
 import { products } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -12,6 +12,7 @@ const categories = [
   { value: "women", label: "Women" },
   { value: "streetwear", label: "Streetwear" },
   { value: "new-arrivals", label: "New Arrivals" },
+  { value: "sale", label: "Sale" },
 ];
 
 const sortOptions = [
@@ -24,17 +25,42 @@ const sortOptions = [
 const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategory = searchParams.get("category") || "";
+  const searchQuery = searchParams.get("search") || "";
   const [sort, setSort] = useState("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+
+  const activeCategoryLabel = categories.find((c) => c.value === activeCategory)?.label;
+
+  const updateParams = (category: string, search: string) => {
+    const next = new URLSearchParams();
+    if (category) next.set("category", category);
+    if (search.trim()) next.set("search", search.trim());
+    setSearchParams(next);
+  };
+
+  const resetFilters = () => {
+    setSort("featured");
+    setPriceRange([0, 1000]);
+    setSearchParams({});
+  };
 
   const filtered = useMemo(() => {
     let result = [...products];
 
     if (activeCategory === "new-arrivals") {
       result = result.filter((p) => p.newArrival);
+    } else if (activeCategory === "sale") {
+      result = result.filter((p) => Boolean(p.originalPrice));
     } else if (activeCategory) {
       result = result.filter((p) => p.category === activeCategory);
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      result = result.filter((p) =>
+        `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(q),
+      );
     }
 
     result = result.filter((p) => p.price >= priceRange[0] && p.price <= priceRange[1]);
@@ -52,7 +78,7 @@ const Shop = () => {
     }
 
     return result;
-  }, [activeCategory, sort, priceRange]);
+  }, [activeCategory, searchQuery, sort, priceRange]);
 
   return (
     <div className="pt-20 lg:pt-24 min-h-screen">
@@ -62,27 +88,26 @@ const Shop = () => {
           <ScrollReveal>
             <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-2">Collection</p>
             <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground">
-              {activeCategory ? categories.find((c) => c.value === activeCategory)?.label : "All Products"}
+              {searchQuery
+                ? `Search: "${searchQuery}"`
+                : activeCategoryLabel || "All Products"}
             </h1>
           </ScrollReveal>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <AIStylist />
+        <div id="ai-stylist" className="scroll-mt-24">
+          <AIStylist />
+        </div>
         {/* Filters bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <button
                 key={cat.value}
-                onClick={() => {
-                  if (cat.value) {
-                    setSearchParams({ category: cat.value });
-                  } else {
-                    setSearchParams({});
-                  }
-                }}
+                type="button"
+                onClick={() => updateParams(cat.value, searchQuery)}
                 className={`px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-colors ${
                   activeCategory === cat.value
                     ? "bg-primary text-primary-foreground"
@@ -96,6 +121,7 @@ const Shop = () => {
 
           <div className="flex items-center gap-4">
             <button
+              type="button"
               onClick={() => setFiltersOpen(!filtersOpen)}
               className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -104,6 +130,7 @@ const Shop = () => {
             <div className="relative">
               <select
                 value={sort}
+                aria-label="Sort products"
                 onChange={(e) => setSort(e.target.value)}
                 className="appearance-none bg-secondary text-foreground text-xs font-semibold uppercase tracking-wider px-4 py-2 pr-8 rounded cursor-pointer focus:outline-none"
               >
@@ -116,6 +143,23 @@ const Shop = () => {
           </div>
         </div>
 
+        {/* Active search chip */}
+        {searchQuery && (
+          <div className="mb-6 flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 bg-secondary border border-border text-foreground text-xs px-3 py-1.5 rounded-full">
+              Search: "{searchQuery}"
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => updateParams(activeCategory, "")}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X size={12} />
+              </button>
+            </span>
+          </div>
+        )}
+
         {/* Filters panel */}
         {filtersOpen && (
           <div className="bg-secondary rounded-lg p-6 mb-8 animate-slide-down">
@@ -123,6 +167,7 @@ const Shop = () => {
             <div className="flex items-center gap-4">
               <input
                 type="range"
+                aria-label="Maximum price"
                 min={0}
                 max={1000}
                 value={priceRange[1]}
@@ -135,7 +180,9 @@ const Shop = () => {
         )}
 
         {/* Results */}
-        <p className="text-sm text-muted-foreground mb-6">{filtered.length} products</p>
+        <p className="text-sm text-muted-foreground mb-6">
+          {filtered.length} product{filtered.length === 1 ? "" : "s"}
+        </p>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filtered.map((product, i) => (
@@ -145,7 +192,14 @@ const Shop = () => {
 
         {filtered.length === 0 && (
           <div className="text-center py-24">
-            <p className="text-muted-foreground text-lg">No products found matching your criteria.</p>
+            <p className="text-muted-foreground text-lg mb-6">No products found matching your criteria.</p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="bg-primary text-primary-foreground px-6 py-3 rounded text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity"
+            >
+              Reset Filters
+            </button>
           </div>
         )}
       </div>

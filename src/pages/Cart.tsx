@@ -54,6 +54,8 @@ const Cart = () => {
                         <p className="text-xs text-muted-foreground mt-1">Size: {item.size}</p>
                       </div>
                       <button
+                        type="button"
+                        aria-label={`Remove ${item.product.name} (${item.size}) from cart`}
                         onClick={() => removeFromCart(item.product.id, item.size)}
                         className="text-muted-foreground hover:text-destructive transition-colors"
                       >
@@ -63,6 +65,8 @@ const Cart = () => {
                     <div className="flex items-center justify-between mt-4">
                       <div className="flex items-center border border-border rounded">
                         <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${item.product.name}`}
                           onClick={() => updateQuantity(item.product.id, item.size, item.quantity - 1)}
                           className="w-8 h-8 flex items-center justify-center text-foreground hover:text-primary transition-colors"
                         >
@@ -72,6 +76,8 @@ const Cart = () => {
                           {item.quantity}
                         </span>
                         <button
+                          type="button"
+                          aria-label={`Increase quantity of ${item.product.name}`}
                           onClick={() => updateQuantity(item.product.id, item.size, item.quantity + 1)}
                           className="w-8 h-8 flex items-center justify-center text-foreground hover:text-primary transition-colors"
                         >
@@ -99,7 +105,7 @@ const Cart = () => {
                 <span className="text-foreground">{shipping === 0 ? "Free" : `$${shipping}`}</span>
               </div>
               {shipping > 0 && (
-                <p className="text-xs text-primary">Free shipping on orders over $200</p>
+                <p className="text-xs text-primary">Free shipping on orders of $200 or more</p>
               )}
               <div className="line-gold" />
               <div className="flex justify-between">

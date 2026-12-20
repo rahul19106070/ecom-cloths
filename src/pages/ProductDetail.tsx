@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Minus, Plus, ShoppingBag, Heart, Star, ArrowLeft, ZoomIn } from "lucide-react";
 import { products } from "@/data/products";
@@ -17,10 +17,22 @@ const ProductDetail = () => {
   const [activeImage, setActiveImage] = useState(0);
   const [zoomed, setZoomed] = useState(false);
 
+  useEffect(() => {
+    setSelectedSize("");
+    setQuantity(1);
+    setActiveImage(0);
+    setZoomed(false);
+  }, [id]);
+
   if (!product) {
     return (
       <div className="pt-20 min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">Product not found.</p>
+        <div className="text-center px-4">
+          <p className="text-muted-foreground mb-4">Product not found.</p>
+          <Link to="/shop" className="text-primary text-sm font-semibold uppercase tracking-widest hover:opacity-80">
+            Back to Shop
+          </Link>
+        </div>
       </div>
     );
   }
@@ -69,12 +81,14 @@ const ProductDetail = () => {
               {product.images.map((img, i) => (
                 <button
                   key={i}
+                  type="button"
+                  aria-label={`View image ${i + 1} of ${product.name}`}
                   onClick={() => { setActiveImage(i); setZoomed(false); }}
                   className={`aspect-square w-20 rounded overflow-hidden border-2 transition-colors ${
                     activeImage === i ? "border-primary" : "border-transparent"
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={img} alt={`${product.name} view ${i + 1}`} className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -140,11 +154,21 @@ const ProductDetail = () => {
             <div className="mb-8">
               <h4 className="text-sm font-semibold uppercase tracking-wider text-foreground mb-3">Quantity</h4>
               <div className="flex items-center border border-border rounded w-fit">
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-12 h-12 flex items-center justify-center text-foreground hover:text-primary transition-colors">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="w-12 h-12 flex items-center justify-center text-foreground hover:text-primary transition-colors"
+                >
                   <Minus size={16} />
                 </button>
                 <span className="w-12 h-12 flex items-center justify-center text-sm font-semibold text-foreground border-x border-border">{quantity}</span>
-                <button onClick={() => setQuantity(quantity + 1)} className="w-12 h-12 flex items-center justify-center text-foreground hover:text-primary transition-colors">
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity(quantity + 1)}
+                  className="w-12 h-12 flex items-center justify-center text-foreground hover:text-primary transition-colors"
+                >
                   <Plus size={16} />
                 </button>
               </div>
@@ -153,13 +177,20 @@ const ProductDetail = () => {
             {/* Actions */}
             <div className="flex gap-4">
               <button
+                type="button"
                 onClick={handleAddToCart}
                 className="flex-1 bg-gradient-gold text-primary-foreground py-4 rounded text-sm font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
               >
                 <ShoppingBag size={18} /> Add to Cart
               </button>
               <button
-                onClick={() => toggleWishlist(product.id)}
+                type="button"
+                aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                aria-pressed={isWished}
+                onClick={() => {
+                  toggleWishlist(product.id);
+                  toast.success(isWished ? `Removed ${product.name} from wishlist` : `Added ${product.name} to wishlist`);
+                }}
                 className={`w-14 h-14 rounded border flex items-center justify-center transition-colors ${
                   isWished ? "border-primary bg-primary/10" : "border-border hover:border-foreground"
                 }`}
@@ -170,7 +201,7 @@ const ProductDetail = () => {
 
             {/* Extra info */}
             <div className="mt-8 pt-8 border-t border-border space-y-3">
-              <p className="text-sm text-muted-foreground">✦ Free shipping on orders over $200</p>
+              <p className="text-sm text-muted-foreground">✦ Free shipping on orders of $200 or more</p>
               <p className="text-sm text-muted-foreground">✦ 30-day return policy</p>
               <p className="text-sm text-muted-foreground">✦ Authenticity guaranteed</p>
             </div>

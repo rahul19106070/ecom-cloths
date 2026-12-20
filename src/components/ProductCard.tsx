@@ -3,6 +3,7 @@ import { Heart, ShoppingBag, Star } from "lucide-react";
 import { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 
 interface ProductCardProps {
   product: Product;
@@ -48,9 +49,14 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
 
           {/* Wishlist */}
           <button
+            type="button"
+            aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+            aria-pressed={isWished}
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               toggleWishlist(product.id);
+              toast.success(isWished ? `Removed ${product.name} from wishlist` : `Added ${product.name} to wishlist`);
             }}
             className="absolute top-3 right-3 w-9 h-9 rounded-full bg-background/80 backdrop-blur flex items-center justify-center transition-all hover:bg-background"
           >
@@ -60,17 +66,12 @@ const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
             />
           </button>
 
-          {/* Quick add */}
-          <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-              }}
-              className="w-full bg-primary text-primary-foreground py-2.5 rounded text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-            >
+          {/* Quick view */}
+          <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300">
+            <span className="w-full bg-primary text-primary-foreground py-2.5 rounded text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
               <ShoppingBag size={14} />
-              Quick View
-            </button>
+              View Details
+            </span>
           </div>
         </div>
       </Link>

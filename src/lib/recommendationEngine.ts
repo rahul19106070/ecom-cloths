@@ -9,7 +9,17 @@ export interface Recommendation {
 const tokenize = (value: string) =>
   value.toLowerCase().match(/[a-z0-9]+/g)?.filter((word) => word.length > 2) ?? [];
 
-/** Content-based recommendation using TF-IDF vectors and cosine similarity. */
+const budgetTokensFor = (product: Product): string[] => {
+  const tags: string[] = [];
+  if (product.price <= 250) tags.push("affordable", "budget", "everyday");
+  if (product.price >= 300) tags.push("premium", "luxury");
+  if (product.originalPrice && product.originalPrice > product.price) {
+    tags.push("sale", "value", "deal", "discount");
+  }
+  return tags;
+};
+
+/** Content-based recommendation using TF-IDF vectors, cosine similarity, and price/sale signals. */
 export function recommendProducts(
   products: Product[],
   preferences: { category: string; occasion: string; style: string; budget: string },
@@ -18,9 +28,10 @@ export function recommendProducts(
   const query = [preferences.category, preferences.occasion, preferences.style, preferences.budget]
     .filter(Boolean)
     .join(" ");
-  const documents = products.map((p) =>
-    tokenize(`${p.name} ${p.category} ${p.description} ${p.trending ? "trending popular" : ""} ${p.newArrival ? "new arrival" : ""}`),
-  );
+  const documents = products.map((p) => [
+    ...tokenize(`${p.name} ${p.category} ${p.description} ${p.trending ? "trending popular" : ""} ${p.newArrival ? "new arrival" : ""}`),
+    ...budgetTokensFor(p),
+  ]);
   const queryTokens = tokenize(query);
   const allDocs = [...documents, queryTokens];
   const vocabulary = new Set(allDocs.flat());
@@ -46,7 +57,7 @@ export function recommendProducts(
     let dot = 0;
     queryVector.forEach((value, term) => { dot += value * (vector.get(term) ?? 0); });
     const denominator = queryMagnitude * magnitude(vector);
-    const score = denominator ? dot / denominator : 0;
+    const score = Math.min(1, Math.max(0, denominator ? dot / denominator : 0));
     const shared = queryTokens.filter((term) => documents[index].includes(term));
     const reason = shared.length
       ? `Matches your preference for ${[...new Set(shared)].slice(0, 3).join(", ")}.`

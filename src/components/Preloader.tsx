@@ -1,13 +1,27 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
+const PRELOADER_KEY = "maison_noir_intro_seen";
+
 const Preloader = () => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !sessionStorage.getItem(PRELOADER_KEY);
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500);
+    if (!loading) return;
+    try {
+      sessionStorage.setItem(PRELOADER_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    const timer = setTimeout(() => setLoading(false), 700);
     return () => clearTimeout(timer);
-  }, []);
+  }, [loading]);
 
   return (
     <AnimatePresence>
