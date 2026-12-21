@@ -103,7 +103,7 @@ export const products: Product[] = [
     sizes: ["7", "8", "9", "10", "11", "12"],
     rating: 4.5,
     reviews: 178,
-    description: "Leather and suede sneakers with cushioned sole for comfort. Designed for daily walking and streetwear looks.",
+    description: "Leather and suede sneakers with a cushioned sole for comfort. Designed for daily walking and streetwear looks.",
     newArrival: true,
   },
   {
@@ -116,7 +116,7 @@ export const products: Product[] = [
     sizes: ["XS", "S", "M", "L"],
     rating: 4.8,
     reviews: 95,
-    description: "Lightweight blouse with relaxed fit and button front. Comfortable option for office, college events, or outings.",
+    description: "Lightweight blouse with a relaxed fit and button front. A comfortable option for office, college events, or outings.",
     trending: true,
   },
   {

@@ -10,7 +10,6 @@ import heroBanner from "@/assets/hero-banner.jpg";
 import collectionMen from "@/assets/collection-men.jpg";
 import collectionWomen from "@/assets/collection-women.jpg";
 import collectionStreet from "@/assets/collection-streetwear.jpg";
-import promoBanner from "@/assets/promo-banner.jpg";
 
 const collections = [
   { name: "Men", image: collectionMen, link: "/shop?category=men" },
@@ -145,13 +144,28 @@ const Index = () => {
       </section>
 
       {/* Promo Banner */}
-      <section className="relative h-80 md:h-96 overflow-hidden">
-        <img src={promoBanner} alt="Sale" loading="lazy" className="w-full h-full object-cover" width={1920} height={600} />
-        <div className="absolute inset-0 bg-background/40 flex items-center justify-center">
+      <section className="relative h-80 md:h-96 overflow-hidden bg-gradient-hero border-y border-gold">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 20% 50%, hsl(43 72% 55% / 0.14), transparent 55%), radial-gradient(circle at 80% 50%, hsl(43 72% 55% / 0.12), transparent 55%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              "linear-gradient(125deg, transparent 42%, hsl(43 72% 55% / 0.35) 42.3%, transparent 42.6%), linear-gradient(305deg, transparent 46%, hsl(43 72% 55% / 0.3) 46.3%, transparent 46.6%)",
+          }}
+        />
+        <div className="relative h-full flex items-center justify-center px-4">
           <ScrollReveal className="text-center">
             <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-3">Season Sale</p>
-            <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-4">Up to 40% Off</h2>
-            <p className="text-muted-foreground text-lg mb-8">Flat discounts on selected products</p>
+            <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-4">Up to 25% Off</h2>
+            <p className="text-muted-foreground text-lg mb-8">Markdowns on selected products</p>
             <Link
               to="/shop?category=sale"
               className="bg-gradient-gold text-primary-foreground px-8 py-4 rounded text-sm font-bold uppercase tracking-widest hover:opacity-90 transition-opacity inline-flex items-center gap-2"
@@ -166,7 +180,7 @@ const Index = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <ScrollReveal>
           <div className="text-center mb-16">
-          <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-3">Latest Products</p>
+            <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-3">Latest Products</p>
             <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">New Arrivals</h2>
           </div>
         </ScrollReveal>

@@ -53,7 +53,7 @@ const AIStylist = () => {
       {submitted && (
         <div className="mt-8 border-t border-border pt-6">
           <h3 className="font-display text-xl font-bold mb-1">Recommended for you</h3>
-          <p className="text-xs text-muted-foreground mb-5">Ranked using TF-IDF text features and cosine similarity. These are catalogue-based suggestions, not predictions from a trained neural network.</p>
+          <p className="text-xs text-muted-foreground mb-5">Ranked using TF-IDF text features and cosine similarity. These are catalog-based suggestions, not predictions from a trained neural network.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {recommendations.map(({ product, score, reason }, index) => (
               <div key={product.id}>
