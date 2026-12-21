@@ -43,35 +43,46 @@ const Index = () => {
   return (
     <div>
       {/* Hero */}
-      <section className="relative h-screen flex items-center">
-        <div className="absolute inset-0">
-          <img src={heroBanner} alt="Hero" className="w-full h-full object-cover" width={1920} height={1080} />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent" />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section className="relative bg-black pt-16 lg:pt-20 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5rem)] grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4">
+          {/* Model image — full head-to-toe framing without cropping at any screen size */}
+          <div className="order-1 lg:order-2 lg:col-span-7 relative h-[52svh] min-h-[300px] sm:h-[58svh] lg:h-[calc(100svh-5rem)] lg:max-h-[860px] w-full flex items-center justify-center overflow-hidden">
+            <img
+              src={heroBanner}
+              alt="Maison Noir streetwear look"
+              width={1920}
+              height={1080}
+              className="w-full h-full object-cover object-[48%_top] lg:object-[48%_center] select-none"
+            />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black to-transparent lg:hidden" />
+          </div>
+
+          {/* Copy */}
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="max-w-lg"
+            transition={{ duration: 0.7, delay: 0.15 }}
+            className="order-2 lg:order-1 lg:col-span-5 relative z-10 text-center lg:text-left pb-10 lg:pb-0"
           >
-            <p className="text-primary text-sm font-semibold uppercase tracking-[0.3em] mb-4">College Collection 2026</p>
-            <h1 className="font-display text-5xl md:text-7xl font-bold text-foreground leading-[1.1] mb-6">
+            <p className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-[0.3em] mb-3 sm:mb-4">College Collection 2026</p>
+            <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl font-bold text-foreground leading-[1.1] mb-4 sm:mb-6">
               Simple Style, <span className="text-gradient-gold">Everyday Wear</span>
             </h1>
-            <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
+            <p className="text-muted-foreground text-base sm:text-lg mb-6 sm:mb-8 leading-relaxed max-w-md mx-auto lg:mx-0">
               A clean fashion website made as a college project. Browse casual and streetwear products.
             </p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start">
               <Link
                 to="/shop"
-                className="bg-gradient-gold text-primary-foreground px-8 py-4 rounded text-sm font-bold uppercase tracking-widest hover:opacity-90 transition-opacity flex items-center gap-2"
+                className="bg-gradient-gold text-primary-foreground px-7 sm:px-8 py-3.5 sm:py-4 rounded text-xs sm:text-sm font-bold uppercase tracking-widest hover:opacity-90 transition-opacity flex items-center gap-2"
               >
                 Shop Now <ArrowRight size={16} />
               </Link>
               <Link
                 to="/shop#ai-stylist"
-                className="border border-gold text-foreground px-8 py-4 rounded text-sm font-bold uppercase tracking-widest hover:bg-primary/10 transition-colors"
+                className="border border-gold text-foreground px-7 sm:px-8 py-3.5 sm:py-4 rounded text-xs sm:text-sm font-bold uppercase tracking-widest hover:bg-primary/10 transition-colors"
               >
                 Try AI Stylist
               </Link>
@@ -96,7 +107,7 @@ const Index = () => {
                   src={col.image}
                   alt={col.name}
                   loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
                 <div className="absolute bottom-8 left-8">
